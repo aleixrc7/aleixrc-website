@@ -12,7 +12,7 @@ export function Header() {
           width={80}
           height={80}
           className="app-avatar"
-          priority
+          loading="eager"
         />
       </div>
       <div className="d-flex align-items-center">

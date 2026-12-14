@@ -6,7 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
 } from "react";
 import {
   defaultLocale,
@@ -26,32 +26,42 @@ interface I18nContextValue {
 
 const I18nContext = createContext<I18nContextValue | null>(null);
 
+const listeners = new Set<() => void>();
+
 function isLocale(value: string | null): value is Locale {
   return value !== null && (locales as readonly string[]).includes(value);
 }
 
-export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(defaultLocale);
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
 
-  useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (isLocale(stored)) {
-      setLocaleState(stored);
-      return;
-    }
-    const browser = window.navigator.language.slice(0, 2);
-    if (isLocale(browser)) {
-      setLocaleState(browser);
-    }
-  }, []);
+function getSnapshot(): Locale {
+  const stored = window.localStorage.getItem(STORAGE_KEY);
+  if (isLocale(stored)) {
+    return stored;
+  }
+  const browser = window.navigator.language.slice(0, 2);
+  return isLocale(browser) ? browser : defaultLocale;
+}
+
+function getServerSnapshot(): Locale {
+  return defaultLocale;
+}
+
+export function I18nProvider({ children }: { children: React.ReactNode }) {
+  const locale = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
 
   const setLocale = useCallback((next: Locale) => {
-    setLocaleState(next);
     window.localStorage.setItem(STORAGE_KEY, next);
+    listeners.forEach((listener) => listener());
   }, []);
 
   const t = useCallback(

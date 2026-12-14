@@ -10,7 +10,7 @@ Personal CV / portfolio website for Aleix Rodriguez. A **SPA-like** site built w
 
 ## ⚠️ Next.js version
 
-This project uses **Next.js 16.2.6** and **React 19.2.4**, which are newer than the model's
+This project uses **Next.js 16.5.1** and **React 19.2.4**, which are newer than the model's
 training data and contain **breaking changes** in APIs, conventions, and file layout.
 
 ## Agents workflow
@@ -123,6 +123,20 @@ avoid speculative repository abstractions.
 Every input has a label or `aria-label`; use semantic elements (`nav`/`main`/`aside`/`header`);
 buttons have text or `aria-label`; focus states stay visible.
 
+### Secrets & sensitive data
+
+This is a **public repository**: anything committed stays in the GitHub commit history, even if
+it is later deleted. Therefore:
+
+- **Never** commit API keys, tokens, passwords, private keys, credentials, connection strings or
+  any other sensitive/personal data (private emails, phone numbers, addresses) to the project.
+- Do not hardcode secrets in source, config files (`next.config.ts`, etc.), docs or tests.
+- If a secret is ever needed, load it from environment variables via a local `.env*` file that
+  is git-ignored, and never commit that file. Only `NEXT_PUBLIC_*` values reach the browser, so
+  never put a secret behind that prefix.
+- Before committing, check the diff for sensitive data. If a secret is ever committed, treat it
+  as compromised: rotate/revoke it immediately — removing it in a new commit is not enough.
+
 ## Testing (TDD-friendly, once tooling exists)
 
 Intended workflow: write a failing test → minimal implementation → refactor. Prefer
@@ -138,6 +152,7 @@ unless they're core behavior.
 - [ ] No dead code or unused exports/abstractions
 - [ ] Sidebar + navigation still works; UI stays accessible and responsive
 - [ ] i18n keys added to both `en` and `es`
+- [ ] No API keys, passwords or other sensitive data in the diff
 
 ## Reference docs
 

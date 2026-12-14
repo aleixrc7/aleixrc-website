@@ -1,11 +1,17 @@
+import type { NavItem } from "@/shared/types/nav";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+interface AppShellProps {
+  navItems: readonly NavItem[];
+  children: React.ReactNode;
+}
+
+export function AppShell({ navItems, children }: AppShellProps) {
   return (
     <div className="app-shell">
-      <Sidebar />
+      <Sidebar items={navItems} />
       <Header />
       <main className="app-shell__main">{children}</main>
       <Footer />

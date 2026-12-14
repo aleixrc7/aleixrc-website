@@ -47,7 +47,7 @@ export function ThemeToggle() {
           </svg>
         )}
       </span>
-      <span className="small">{isDark ? "Light" : "Dark"}</span>
+      <span className="small">{isDark ? t("theme.light") : t("theme.dark")}</span>
     </button>
   );
 }
