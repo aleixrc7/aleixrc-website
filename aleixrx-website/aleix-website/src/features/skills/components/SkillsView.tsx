@@ -1,20 +1,13 @@
 "use client";
 
 import { useI18n } from "@/shared/lib/i18n/I18nProvider";
-import type { DictionaryKey } from "@/shared/lib/i18n/dictionaries";
-import { groupSkillsByCategory, skills, type SkillCategory } from "../model/skills";
-import { SkillBar } from "./SkillBar";
-
-const categoryTitleKey: Record<SkillCategory, DictionaryKey> = {
-  it: "skills.category.it",
-  language: "skills.category.language",
-  other: "skills.category.other",
-};
-
-const skillGroups = groupSkillsByCategory(skills);
+import { skillGroups, type SkillLabel } from "../model/skills";
+import { SkillBarList } from "./SkillBarList";
+import { SkillTagList } from "./SkillTagList";
 
 export function SkillsView() {
   const { t } = useI18n();
+  const labelOf = (skill: SkillLabel) => ("nameKey" in skill ? t(skill.nameKey) : skill.name);
 
   return (
     <section className="container-fluid px-0">
@@ -22,21 +15,30 @@ export function SkillsView() {
         <h1 className="mb-1">{t("skills.title")}</h1>
       </header>
       <div className="d-flex flex-column gap-5 mt-3">
-        {skillGroups.map(({ category, items }) => (
-          <section key={category}>
-            <h2 className="h5 mb-3">{t(categoryTitleKey[category])}</h2>
-            <ul className="list-unstyled d-flex flex-column gap-4 m-0">
-              {items.map((skill) => (
-                <li key={skill.id}>
-                  <SkillBar
-                    name={"nameKey" in skill ? t(skill.nameKey) : skill.name}
-                    level={skill.level}
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        {skillGroups.map((group) => {
+          const headingId = `skills-group-${group.id}`;
+
+          return (
+            <section key={group.id} aria-labelledby={headingId}>
+              <h2 id={headingId} className="h5 mb-3">
+                {t(group.titleKey)}
+              </h2>
+              {group.kind === "rated" ? (
+                <SkillBarList
+                  skills={group.items.map((skill) => ({
+                    id: skill.id,
+                    name: labelOf(skill),
+                    level: skill.level,
+                  }))}
+                />
+              ) : (
+                <SkillTagList
+                  tags={group.items.map((skill) => ({ id: skill.id, name: labelOf(skill) }))}
+                />
+              )}
+            </section>
+          );
+        })}
       </div>
     </section>
   );

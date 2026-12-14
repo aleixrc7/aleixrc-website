@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { profile } from "@/shared/lib/data/profile";
 import { LanguageSwitcher } from "@/shared/components/i18n/LanguageSwitcher";
+import { ThemeToggle } from "@/shared/components/theme/ThemeToggle";
 
 export function Header() {
   return (
@@ -15,8 +16,9 @@ export function Header() {
           loading="eager"
         />
       </div>
-      <div className="d-flex align-items-center">
+      <div className="d-flex align-items-center gap-2">
         <LanguageSwitcher />
+        <ThemeToggle />
       </div>
     </header>
   );
